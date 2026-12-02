@@ -33,6 +33,14 @@
     </repositories>
 
     <dependencies>
+        <!-- declared directly, as in the plugins: the library-core-utils of the core must win over the one of library-lutece-unit-testing
+             (RequireUpperBoundDeps of the enforcer) -->
+        <dependency>
+            <groupId>fr.paris.lutece</groupId>
+            <artifactId>lutece-core</artifactId>
+            <version>[8.1.0-beta-01,)</version>
+            <type>lutece-core</type>
+        </dependency>
         <dependency>
             <groupId>fr.paris.lutece.plugins</groupId>
             <artifactId>plugin-unittree</artifactId>
