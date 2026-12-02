@@ -33,6 +33,8 @@
  */
 package fr.paris.lutece.plugins.unittree.modules.notification.service;
 
+import java.util.List;
+
 import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -42,6 +44,7 @@ import fr.paris.lutece.plugins.unittree.business.unit.Unit;
 import fr.paris.lutece.plugins.unittree.modules.notification.business.Notification;
 import fr.paris.lutece.plugins.unittree.modules.notification.business.NotificationUnitAttribute;
 import fr.paris.lutece.plugins.unittree.service.UnitErrorException;
+import fr.paris.lutece.portal.business.user.AdminUser;
 import fr.paris.lutece.test.LuteceTestCase;
 import fr.paris.lutece.test.mocks.MockHttpServletRequest;
 
@@ -104,6 +107,24 @@ public class NotificationServiceTest extends LuteceTestCase
 
         assertEquals( strMaxEmail, populate( strMaxEmail, "email" ).getEmail( ) );
         assertError( "a" + strMaxEmail, "email", MESSAGE_ERROR_EMAIL_LENGTH );
+    }
+
+    /**
+     * U03-6: a disabled account stays a member of its units, but does not receive their notifications any more
+     */
+    @Test
+    void testOnlyTheActiveMembersAreNotified( )
+    {
+        AdminUser active = new AdminUser( );
+        active.setStatus( AdminUser.ACTIVE_CODE );
+        active.setEmail( "active@paris.fr" );
+        AdminUser disabled = new AdminUser( );
+        disabled.setStatus( AdminUser.NOT_ACTIVE_CODE );
+        disabled.setEmail( "disabled@paris.fr" );
+        AdminUser withoutEmail = new AdminUser( );
+        withoutEmail.setStatus( AdminUser.ACTIVE_CODE );
+
+        assertEquals( List.of( "active@paris.fr" ), NotificationService.getEmailsOfActiveUsers( List.of( active, disabled, withoutEmail ) ) );
     }
 
     private Notification populate( String strEmail, String strNotif ) throws UnitErrorException

@@ -247,11 +247,31 @@ public class NotificationService implements INotificationService
                 {
                     List<AdminUser> listUsers = _unitUserService.getUsers( notification.getIdUnit( ), new HashMap<String, Unit>( ), false );
 
-                    for ( AdminUser adminUser : listUsers )
-                    {
-                        listMail.add( adminUser.getEmail( ) );
-                    }
+                    listMail.addAll( getEmailsOfActiveUsers( listUsers ) );
                 }
+            }
+        }
+
+        return listMail;
+    }
+
+    /**
+     * The e-mail addresses of the active accounts of a list: a disabled account stays a member of its units (it may be enabled again), but it
+     * must not receive the notifications of the unit any more
+     *
+     * @param listUsers
+     *            the members of a unit
+     * @return the e-mail addresses of the active members
+     */
+    static List<String> getEmailsOfActiveUsers( List<AdminUser> listUsers )
+    {
+        List<String> listMail = new ArrayList<>( );
+
+        for ( AdminUser adminUser : listUsers )
+        {
+            if ( adminUser.isStatusActive( ) && StringUtils.isNotBlank( adminUser.getEmail( ) ) )
+            {
+                listMail.add( adminUser.getEmail( ) );
             }
         }
 
